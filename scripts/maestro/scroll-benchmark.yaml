@@ -1,0 +1,21 @@
+# Runs the in-app FlashList scroll benchmark (3 auto-scroll passes over all 283 rows) and screenshots the verdict.
+# Requires a RELEASE build made with ENABLE_BENCHMARK=true in .env (see docs/PERFORMANCE.md §4.2).
+#   maestro test --test-output-dir /tmp/bench scripts/maestro/scroll-benchmark.yaml
+# Full numbers are logged by the app as "[benchmark] {...}".
+appId: com.triparedogbreeds
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "breed-list"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Last synced.*"
+    timeout: 60000
+- tapOn:
+    id: "run-benchmark"
+- extendedWaitUntil:
+    visible:
+      id: "benchmark-result"
+    timeout: 300000
+- takeScreenshot: docs/img/benchmark-result

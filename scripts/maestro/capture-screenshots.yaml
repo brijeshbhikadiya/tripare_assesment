@@ -1,0 +1,60 @@
+# Captures the README screenshots into docs/img/. Not part of `npm run e2e`.
+# Usage (app installed, data synced once, run from the repo root):
+#   xcrun simctl ui booted appearance light && maestro test -e THEME=light --test-output-dir /tmp/shots scripts/maestro/capture-screenshots.yaml
+#   xcrun simctl ui booted appearance dark  && maestro test -e THEME=dark  --test-output-dir /tmp/shots scripts/maestro/capture-screenshots.yaml
+# THEME is required (a flow-level `env:` default would override -e). Maestro 2.x writes screenshots under
+# <test-output-dir>/<run>/capture-screenshots/takeScreenshot/docs/img/; copy them into docs/img/.
+appId: com.triparedogbreeds
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "breed-list"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Last synced.*"
+    timeout: 60000
+- takeScreenshot: docs/img/list-${THEME}
+
+- runFlow:
+    when:
+      true: ${THEME == 'light'}
+    commands:
+      # Filters applied: small + hypoallergenic + good with children ≥ 4
+      - tapOn:
+          id: "open-filters"
+      - tapOn:
+          id: "filter-size-small"
+      - tapOn: "Yes"
+      - scrollUntilVisible:
+          element: "Good with children"
+      - tapOn:
+          text: "≥ 4"
+          index: 0
+      - takeScreenshot: docs/img/filters-sheet
+      - tapOn:
+          id: "close-filters"
+      - takeScreenshot: docs/img/filters
+      - tapOn:
+          id: "open-filters"
+      - tapOn: "Clear all.*"
+      - tapOn:
+          id: "close-filters"
+
+      # Detail: overview, traits, gallery
+      - tapOn:
+          id: "search-input"
+      - inputText: "beagle"
+      - hideKeyboard
+      - tapOn: "Beagle\\. .*"
+      - assertVisible: "Life span: .*"
+      - takeScreenshot: docs/img/detail-overview
+      - tapOn: "Traits"
+      - assertVisible: "Energy: .*"
+      - takeScreenshot: docs/img/detail-traits
+      - tapOn: "Gallery"
+      - extendedWaitUntil:
+          visible:
+            id: "gallery-pager"
+          timeout: 10000
+      - takeScreenshot: docs/img/detail-gallery

@@ -1,0 +1,42 @@
+# Critical flow: launch → list loads → search → open detail → visit all 3 tabs → back.
+# Run against an installed debug or release build:
+#   npm run ios   (or npm run android)   then   npm run e2e
+appId: com.triparedogbreeds
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "breed-list"
+    timeout: 30000
+- tapOn:
+    id: "search-input"
+- inputText: "beagle"
+- hideKeyboard
+# Match the row's accessibility label ("Beagle. Medium · …"), not the bare word:
+# Maestro matches text case-insensitively, so "Beagle" also matches the search box value "beagle".
+- extendedWaitUntil:
+    visible: "Beagle\\. .*"
+    timeout: 10000
+- tapOn: "Beagle\\. .*"
+- assertVisible: "Overview"
+- assertVisible: "Life span: .*"
+- tapOn: "Traits"
+- assertVisible: "Energy: .*"
+- assertVisible: "Temperament"
+- tapOn: "Gallery"
+- assertVisible:
+    id: "gallery-pager"
+    optional: true
+# `back` is Android-only in Maestro; on iOS tap the native-stack back button (labelled with the list title).
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Dog Breeds.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- assertVisible:
+    id: "breed-list"
